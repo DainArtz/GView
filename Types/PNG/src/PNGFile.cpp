@@ -276,6 +276,10 @@ bool PNGFile::Update()
             c.truncated = true;
             chunks.push_back(c);
             issues.emplace_back(tmp.Format("%s chunk at offset 0x%llX is truncated (%u bytes declared)", c.type, offset, c.length));
+            if (c.Type() == "IDAT") { // the image data is cut short, not missing: count the bytes that are there
+                idatCount++;
+                idatSize += size - offset - 8;
+            }
             offset = size;
             break;
         }
